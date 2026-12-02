@@ -1,12 +1,23 @@
 {
   "version": "0.1.0",
-  "milestone": "m2_align_diff",
+  "milestone": "m3_render_eval",
   "generated_at": "2026-12-03",
+  "environment": {
+    "python": "3.12",
+    "pdfplumber": "0.11.11",
+    "typer": "0.15.4",
+    "pytest": "8.4.2"
+  },
   "commands": [
-    "uv run filingdiff extract eval/fixtures/annual-report.pdf",
-    "uv run filingdiff diff eval/fixtures/annual-report.pdf"
+    "uv run filingdiff brief eval/fixtures/annual-report.pdf",
+    "uv run filingdiff eval",
+    "uv run filingdiff eval --json -o eval-report.json"
   ],
-  "fixture": "eval/fixtures/annual-report.pdf",
+  "fixture": {
+    "path": "eval/fixtures/annual-report.pdf",
+    "sha256": "8d664f79b5a0f310524dde9e183af36afb4c680630bc9d995bd800b5d2063357",
+    "synthetic": true
+  },
   "statements": [
     {
       "statement": "balance_sheet",
@@ -28,18 +39,11 @@
     }
   ],
   "row_count": 68,
-  "unresolved_by_reason": {
-    "unknown_line_key": 2
-  },
-  "issues": [],
-  "diff": {
-    "line_count": 34,
-    "changed": 32,
-    "unchanged": 1,
-    "unresolved": 1,
-    "unresolved_by_reason": {
-      "unknown_line_key": 1
-    },
+  "brief": {
+    "markdown_path": "brief.md",
+    "page_link_example": "eval/fixtures/annual-report.pdf#page=1",
+    "changed_lines_with_links": 32,
+    "unresolved_lines": 1,
     "example_changed": {
       "label": "货币资金",
       "current": 10512000000,
@@ -49,11 +53,76 @@
       "cite": {"statement": "balance_sheet", "page": 1, "table_ordinal": 1}
     }
   },
+  "eval": {
+    "fixture_totals": {
+      "errors": 0,
+      "expected": 101,
+      "row_error_rate": 0.0,
+      "median_duration_sec": 0.034
+    },
+    "fixtures": [
+      {
+        "name": "annual-report.pdf",
+        "rows": 68,
+        "deltas": 34,
+        "changed": 32,
+        "unchanged": 1,
+        "unresolved": 1,
+        "expected": 34,
+        "errors": 0,
+        "error_rate": 0.0,
+        "duration_sec": 0.0612
+      },
+      {
+        "name": "cross-page.pdf",
+        "rows": 64,
+        "deltas": 34,
+        "changed": 31,
+        "unchanged": 1,
+        "unresolved": 2,
+        "expected": 33,
+        "errors": 0,
+        "error_rate": 0.0,
+        "duration_sec": 0.0351
+      },
+      {
+        "name": "missing-prior.pdf",
+        "rows": 58,
+        "deltas": 34,
+        "changed": 22,
+        "unchanged": 1,
+        "unresolved": 11,
+        "expected": 34,
+        "errors": 0,
+        "error_rate": 0.0,
+        "duration_sec": 0.0321
+      },
+      {
+        "name": "scanned-no-text.pdf",
+        "rows": 0,
+        "deltas": 4,
+        "changed": 0,
+        "unchanged": 0,
+        "unresolved": 4,
+        "expected": 0,
+        "errors": 0,
+        "error_rate": null,
+        "duration_sec": 0.0009
+      }
+    ],
+    "manifest": {
+      "path": "eval/filings/manifest.yaml",
+      "filings": 0,
+      "missing": [],
+      "note": "The 20-filing real-world gate has not been run; only synthetic fixtures are scored. Missing real filings are listed by the CLI, never hidden."
+    }
+  },
   "limitations": [
-    "brief and eval are stubs for m3",
+    "fixture PDFs are synthetic, not real filings; the 20-filing real-world accuracy gate from the plan has not been run",
     "only the consolidated general-industry three statements are in scope",
     "scanned PDFs are reported as no_text_layer and are not OCRed",
-    "split or unmatched rows are reported as unresolved instead of being guessed",
-    "fixture PDFs are synthetic, not real filings"
+    "split, unmatched, or missing-column rows are reported as unresolved instead of being guessed",
+    "cross-file comparison, notes, segment reporting, and financial-industry statement formats are out of scope",
+    "timings are wall-clock on one development machine and will vary"
   ]
 }

@@ -1,0 +1,38 @@
+{
+  "mode": "auto",
+  "id": "56cee6-6a8fe7-acf6e7-1093309f4787",
+  "identity": "https://github.com/supermarioyl/filingdiff",
+  "primary": "#56cee6",
+  "secondary": "#6a8fe7",
+  "highlight": "#acf6e7",
+  "dark": {
+    "bg": "#050b12",
+    "panel": "#0c161f",
+    "code": "#0a151d",
+    "ink": "#eefdfa",
+    "muted": "#95b4c4",
+    "line": "#173641",
+    "primary": "#56cee6",
+    "secondary": "#6a8fe7",
+    "highlight": "#acf6e7",
+    "accent": "#56cee6",
+    "buttonStart": "#36808f",
+    "buttonEnd": "#5675bc",
+    "buttonText": "#ffffff"
+  },
+  "light": {
+    "bg": "#f9fdfe",
+    "panel": "#f7fdfe",
+    "code": "#f3fcfd",
+    "ink": "#132630",
+    "muted": "#557688",
+    "line": "#cbf0f7",
+    "primary": "#347d8c",
+    "secondary": "#5472b8",
+    "highlight": "#567b73",
+    "accent": "#347d8c",
+    "buttonStart": "#36808f",
+    "buttonEnd": "#5675bc",
+    "buttonText": "#ffffff"
+  }
+}

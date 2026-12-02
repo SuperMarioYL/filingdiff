@@ -1,0 +1,355 @@
+{
+  "schema": 3,
+  "name": "FilingDiff",
+  "github": "https://github.com/SuperMarioYL/filingdiff",
+  "host": "filingdiff.lei6393.com",
+  "palette": "auto",
+  "lang": {
+    "primary": "zh",
+    "toggle": true
+  },
+  "meta": {
+    "visual_profile": "neon-particle",
+    "demo_source": "docs/demo-results.json",
+    "implementation_version": "0.1.0"
+  },
+  "hero": {
+    "eyebrow": {
+      "zh": "逐行三表差异 · 事实优先",
+      "en": "LINE-LEVEL DIFF · FACTS FIRST"
+    },
+    "headline": {
+      "zh": "三张报表，逐行核对。\n每个变化行都能点回原页。",
+      "en": "Three statements, line by line.\nEvery changed line links to its page."
+    },
+    "sub": {
+      "zh": "FilingDiff 把一份 A 股年报 PDF 变成可核对的三表差异简报：每个变化行给出本期、上期、差额与百分比，并附 report.pdf#page=N 回链。不评级、不给买卖建议、不调用模型。",
+      "en": "FilingDiff turns one A-share annual report PDF into a checkable three-statement diff: each changed line shows current, prior, delta, and percent with a report.pdf#page=N link. No ratings, no buy/sell advice, no model calls."
+    },
+    "href": "#quickstart",
+    "cta": {
+      "zh": "运行示例",
+      "en": "Run the example"
+    },
+    "ctaGithub": {
+      "zh": "查看源码",
+      "en": "View source"
+    }
+  },
+  "scene": {
+    "kind": "neon-graph",
+    "fallback": "/assets/presentation/scene-dark.svg",
+    "fallbackLight": "/assets/presentation/scene-light.svg",
+    "caption": {
+      "zh": "从 PDF 到逐行差异，每个变化行都留着页码。",
+      "en": "From PDF to line-level delta, every changed line keeps its page."
+    }
+  },
+  "advantages": [
+    {
+      "title": {
+        "zh": "每个变化都带页码",
+        "en": "Every change carries its page"
+      },
+      "body": {
+        "zh": "终端摘要与 brief.md 的每一处变化行都给出本期、上期、差额与百分比，并附 report.pdf#page=N 回链，点开就是原文那一页。",
+        "en": "Each changed line in the terminal brief and brief.md shows current, prior, delta, and percent, with a report.pdf#page=N link back to the source page."
+      },
+      "chips": [
+        "pdf#page=N",
+        "terminal + markdown"
+      ]
+    },
+    {
+      "title": {
+        "zh": "对不齐就写明原因",
+        "en": "Unmatched rows stay unresolved"
+      },
+      "body": {
+        "zh": "对齐只有两级：约 40 个通用工商企业行名的规范键，以及归一化后完全相等的行名。其余进入 unresolved，并写明缺上期列、跨页断行、口径不符或表头单位缺失等原因。",
+        "en": "Alignment has exactly two levels: canonical keys for roughly 40 common general-industry statement lines, then an exact match on the normalised label. Everything else becomes unresolved with a stated reason."
+      },
+      "chips": [
+        "no fuzzy merge",
+        "explicit reason"
+      ]
+    },
+    {
+      "title": {
+        "zh": "零模型调用",
+        "en": "Zero model calls"
+      },
+      "body": {
+        "zh": "v0.1 只用 pdfplumber 与 typer 读取本地 PDF；不调用模型、不抓取巨潮或交易所，也不生成观点或叙事归因。",
+        "en": "v0.1 reads local PDFs with pdfplumber and typer only: no model calls, no exchange crawling, and no generated opinion or narrative attribution."
+      },
+      "chips": [
+        "pdfplumber",
+        "local PDF only"
+      ]
+    },
+    {
+      "title": {
+        "zh": "自带可复现评测",
+        "en": "Reproducible fixture evaluation"
+      },
+      "body": {
+        "zh": "四份合成 fixture 跑完整链路，合计 0 行错误 / 101 预期行，单份中位耗时约 0.03 秒。数字来自单机实测，合成数据不是真实公告的准确率承诺。",
+        "en": "Four synthetic fixtures run through the full pipeline with 0 wrong rows out of 101 expected lines and a median of about 0.03 seconds per file. These are one-machine measurements on synthetic data, not an accuracy promise for real filings."
+      },
+      "chips": [
+        "0/101 synthetic",
+        "one machine"
+      ]
+    }
+  ],
+  "story": {
+    "intro": {
+      "title": {
+        "zh": "下判断之前，先把事实对齐。",
+        "en": "Align the facts before the verdict."
+      },
+      "body": {
+        "zh": "读一份年报，大部分时间花在核对：哪张表、哪一行、相对上期变了多少，以及这句话是披露事实还是公司叙述。FilingDiff 只做单份报告内的合并三表本期/上期差异，把每个变化行和它的原文页码放在一起。",
+        "en": "Reading a filing is mostly cross-checking: which statement, which line, how much it moved against the prior period, and whether a sentence is a disclosed fact or the company's own framing. FilingDiff diffs the consolidated three statements inside one report and keeps every changed line next to its source page."
+      }
+    },
+    "sections": [
+      {
+        "title": {
+          "zh": "先定位合并三表",
+          "en": "Locate the consolidated statements"
+        },
+        "body": {
+          "zh": "pdf.py 是唯一接触 PDF 的模块，按物理页码读取页文本与表格；locate.py 依据标题和表头签名定位合并资产负债表、合并利润表与合并现金流量表，并跳过母公司报表。",
+          "en": "pdf.py is the only module that opens the PDF and reads page text, tables, and physical page numbers; locate.py finds the consolidated balance sheet, income statement, and cash flow statement by title and header signature, skipping parent-company tables."
+        },
+        "image": {
+          "light": "/assets/presentation/process-locate-light.svg",
+          "dark": "/assets/presentation/process-locate-dark.svg",
+          "alt": {
+            "zh": "从 PDF 页定位合并三表",
+            "en": "Locating the consolidated statements in PDF pages"
+          },
+          "mobile": {
+            "light": "/assets/presentation/process-locate-mobile-light.svg",
+            "dark": "/assets/presentation/process-locate-mobile-dark.svg"
+          }
+        }
+      },
+      {
+        "title": {
+          "zh": "两级对齐，其余不猜",
+          "en": "Two alignment levels, no guessing"
+        },
+        "body": {
+          "zh": "diff.py 先按规范行键对齐，再退到归一化后完全相等的行名；缺上期列、跨页断行、口径不符或行名无法映射的行会以 unresolved 和原因输出，不做模糊匹配。",
+          "en": "diff.py matches on the canonical line key first, then on an exact normalised label. Rows missing a prior column, split across pages, or carrying an unmapped label are emitted as unresolved with a reason; nothing is fuzzy-merged."
+        },
+        "image": {
+          "light": "/assets/presentation/process-align-light.svg",
+          "dark": "/assets/presentation/process-align-dark.svg",
+          "alt": {
+            "zh": "本期与上期的两级对齐",
+            "en": "Two-level current/prior alignment"
+          },
+          "mobile": {
+            "light": "/assets/presentation/process-align-mobile-light.svg",
+            "dark": "/assets/presentation/process-align-mobile-dark.svg"
+          }
+        }
+      },
+      {
+        "title": {
+          "zh": "输出可核对的简报",
+          "en": "Render a checkable brief"
+        },
+        "body": {
+          "zh": "render.py 生成终端简报和 brief.md：变化行包含本期、上期、差额、百分比与 file#page=N 链接；evaluate.py 在 fixture 与 manifest 上计算行错误率、unresolved 比例和单份耗时。",
+          "en": "render.py writes the terminal brief and brief.md: changed lines carry current, prior, delta, percent, and a file#page=N link. evaluate.py reports row error rate, unresolved ratio, and per-filing time over fixtures and the manifest."
+        },
+        "image": {
+          "light": "/assets/presentation/process-render-light.svg",
+          "dark": "/assets/presentation/process-render-dark.svg",
+          "alt": {
+            "zh": "终端与 markdown 简报的页码回链",
+            "en": "Page-cited terminal and markdown briefs"
+          },
+          "mobile": {
+            "light": "/assets/presentation/process-render-mobile-light.svg",
+            "dark": "/assets/presentation/process-render-mobile-dark.svg"
+          }
+        }
+      }
+    ],
+    "details": [
+      {
+        "title": {
+          "zh": "四个命令",
+          "en": "Four commands"
+        },
+        "body": {
+          "zh": "extract 输出带页码的表行，diff 输出 LineDelta JSON，brief 生成终端与 markdown，eval 汇总评测。extract、diff、brief 接受本地 PDF 路径，eval 读取 fixture 与 manifest。",
+          "en": "extract prints rows with page numbers, diff emits LineDelta JSON, brief renders terminal and markdown, and eval summarises the fixtures. extract, diff, and brief take a local PDF path; eval reads the fixtures and manifest."
+        },
+        "code": "uv run filingdiff extract annual-report.pdf --json\nuv run filingdiff diff annual-report.pdf -o diff.json\nuv run filingdiff brief annual-report.pdf --md brief.md\nuv run filingdiff eval"
+      },
+      {
+        "title": {
+          "zh": "单位、跨页与缺列",
+          "en": "Units, page breaks, missing columns"
+        },
+        "body": {
+          "zh": "表头缺少“单位：”会整表拒收；扫描件没有文本层时整份标记 no_text_layer，不做 OCR；跨页断行、缺上期列与无法映射的行名都显式标 unresolved。",
+          "en": "A missing unit header rejects the whole table; a scanned PDF without a text layer is marked no_text_layer and never OCRed; cross-page breaks, missing prior columns, and unmapped labels are reported as unresolved."
+        }
+      },
+      {
+        "title": {
+          "zh": "评测边界",
+          "en": "Evaluation boundary"
+        },
+        "body": {
+          "zh": "当前只评测四份合成 fixture；计划中的 20 份真实公告门禁尚未跑完，eval/filings/manifest.yaml 为空，缺件会逐条列出而不是伪造通过。耗时是单机墙钟时间，会随机器变化。",
+          "en": "Only the four synthetic fixtures are scored today. The planned 20-filing real-world gate has not been run, eval/filings/manifest.yaml is empty, and missing files are listed rather than passed. Timings are wall-clock on one machine and will vary."
+        }
+      }
+    ]
+  },
+  "demo": {
+    "title": {
+      "zh": "运行自带 fixture",
+      "en": "Run the shipped fixture"
+    },
+    "note": {
+      "zh": "v0.1 对 eval/fixtures/annual-report.pdf 的实际终端输出，逐字摘自 docs/demo-results.json 对应的运行记录。fixture 是合成数据，不是真实公告；没有执行任何计划动作或模型调用。",
+      "en": "Actual v0.1 terminal output for eval/fixtures/annual-report.pdf, copied verbatim from the recorded run behind docs/demo-results.json. The fixture is synthetic, not a real filing; no planned action or model call ran."
+    },
+    "source": "https://github.com/SuperMarioYL/filingdiff/blob/main/docs/demo-results.json",
+    "steps": [
+      {
+        "label": {
+          "zh": "合并资产负债表 · p.1",
+          "en": "Balance sheet · p.1"
+        },
+        "body": {
+          "zh": "24 个提取表行对齐成 12 行：10 行变化、1 行未变、1 行 unresolved。每条变化都带 p.1 与 annual-report.pdf#page=1。",
+          "en": "24 extracted rows align into 12 lines: 10 changed, 1 unchanged, and 1 unresolved. Every changed line carries p.1 and annual-report.pdf#page=1."
+        },
+        "image": "/assets/presentation/demo-balance-light.svg",
+        "imageDark": "/assets/presentation/demo-balance-dark.svg",
+        "command": "uv run filingdiff brief eval/fixtures/annual-report.pdf",
+        "output": "合并资产负债表  p.1  12 行，变化 10，未变 1，unresolved 1\n  货币资金  10,512,000,000 → 12,034,000,000  -1,522,000,000 (-12.65%)  p.1 annual-report.pdf#page=1\n  应收账款  2,031,000,000 → 1,887,000,000  +144,000,000 (+7.63%)  p.1 annual-report.pdf#page=1\n  存货  880,000,000 → 815,000,000  +65,000,000 (+7.98%)  p.1 annual-report.pdf#page=1\n  流动资产合计  13,423,000,000 → 14,736,000,000  -1,313,000,000 (-8.91%)  p.1 annual-report.pdf#page=1\n  固定资产  6,200,000,000 → 6,400,000,000  -200,000,000 (-3.13%)  p.1 annual-report.pdf#page=1\n  资产总计  19,623,000,000 → 21,136,000,000  -1,513,000,000 (-7.16%)  p.1 annual-report.pdf#page=1\n  应付账款  1,500,000,000 → 1,420,000,000  +80,000,000 (+5.63%)  p.1 annual-report.pdf#page=1\n  流动负债合计  5,000,000,000 → 5,200,000,000  -200,000,000 (-3.85%)  p.1 annual-report.pdf#page=1\n  所有者权益合计  14,623,000,000 → 15,936,000,000  -1,313,000,000 (-8.24%)  p.1 annual-report.pdf#page=1\n  负债和所有者权益总计  19,623,000,000 → 21,136,000,000  -1,513,000,000 (-7.16%)  p.1 annual-report.pdf#page=1"
+      },
+      {
+        "label": {
+          "zh": "合并利润表 · p.3",
+          "en": "Income statement · p.3"
+        },
+        "body": {
+          "zh": "20 个提取表行对齐成 10 行，全部变化、无 unresolved；每条都带 p.3 与 annual-report.pdf#page=3。",
+          "en": "20 extracted rows align into 10 lines, all changed with no unresolved entry; each carries p.3 and annual-report.pdf#page=3."
+        },
+        "image": "/assets/presentation/demo-income-light.svg",
+        "imageDark": "/assets/presentation/demo-income-dark.svg",
+        "command": "uv run filingdiff brief eval/fixtures/annual-report.pdf",
+        "output": "合并利润表  p.3  10 行，变化 10，未变 0，unresolved 0\n  营业收入  25,000,000,000 → 23,000,000,000  +2,000,000,000 (+8.70%)  p.3 annual-report.pdf#page=3\n  营业成本  15,000,000,000 → 13,800,000,000  +1,200,000,000 (+8.70%)  p.3 annual-report.pdf#page=3\n  税金及附加  200,000,000 → 180,000,000  +20,000,000 (+11.11%)  p.3 annual-report.pdf#page=3\n  销售费用  1,200,000,000 → 1,100,000,000  +100,000,000 (+9.09%)  p.3 annual-report.pdf#page=3\n  管理费用  1,800,000,000 → 1,700,000,000  +100,000,000 (+5.88%)  p.3 annual-report.pdf#page=3\n  营业利润  7,000,000,000 → 6,400,000,000  +600,000,000 (+9.38%)  p.3 annual-report.pdf#page=3\n  利润总额  6,900,000,000 → 6,300,000,000  +600,000,000 (+9.52%)  p.3 annual-report.pdf#page=3\n  所得税费用  1,380,000,000 → 1,260,000,000  +120,000,000 (+9.52%)  p.3 annual-report.pdf#page=3\n  净利润  5,520,000,000 → 5,040,000,000  +480,000,000 (+9.52%)  p.3 annual-report.pdf#page=3\n  归属于母公司股东的净利润  5,400,000,000 → 4,950,000,000  +450,000,000 (+9.09%)  p.3 annual-report.pdf#page=3"
+      },
+      {
+        "label": {
+          "zh": "合并现金流量表 · p.4",
+          "en": "Cash flow statement · p.4"
+        },
+        "body": {
+          "zh": "24 个提取表行对齐成 12 行，全部变化、无 unresolved；每条都带 p.4 与 annual-report.pdf#page=4。",
+          "en": "24 extracted rows align into 12 lines, all changed with no unresolved entry; each carries p.4 and annual-report.pdf#page=4."
+        },
+        "image": "/assets/presentation/demo-cash-light.svg",
+        "imageDark": "/assets/presentation/demo-cash-dark.svg",
+        "command": "uv run filingdiff brief eval/fixtures/annual-report.pdf",
+        "output": "合并现金流量表  p.4  12 行，变化 12，未变 0，unresolved 0\n  销售商品、提供劳务收到的现金  26,000,000,000 → 24,100,000,000  +1,900,000,000 (+7.88%)  p.4 annual-report.pdf#page=4\n  经营活动现金流入小计  26,500,000,000 → 24,500,000,000  +2,000,000,000 (+8.16%)  p.4 annual-report.pdf#page=4\n  经营活动现金流出小计  21,000,000,000 → 19,800,000,000  +1,200,000,000 (+6.06%)  p.4 annual-report.pdf#page=4\n  经营活动产生的现金流量净额  5,500,000,000 → 4,700,000,000  +800,000,000 (+17.02%)  p.4 annual-report.pdf#page=4\n  购建固定资产、无形资产和其他长期资产支付的现金  1,800,000,000 → 2,000,000,000  -200,000,000 (-10.00%)  p.4 annual-report.pdf#page=4\n  投资活动现金流出小计  1,800,000,000 → 2,000,000,000  -200,000,000 (-10.00%)  p.4 annual-report.pdf#page=4\n  投资活动产生的现金流量净额  -1,800,000,000 → -2,000,000,000  +200,000,000 (-10.00%)  p.4 annual-report.pdf#page=4\n  取得借款收到的现金  1,000,000,000 → 1,200,000,000  -200,000,000 (-16.67%)  p.4 annual-report.pdf#page=4\n  筹资活动产生的现金流量净额  500,000,000 → 600,000,000  -100,000,000 (-16.67%)  p.4 annual-report.pdf#page=4\n  现金及现金等价物净增加额  4,200,000,000 → 3,300,000,000  +900,000,000 (+27.27%)  p.4 annual-report.pdf#page=4\n  期初现金及现金等价物余额  12,034,000,000 → 8,734,000,000  +3,300,000,000 (+37.78%)  p.4 annual-report.pdf#page=4\n  期末现金及现金等价物余额  16,234,000,000 → 12,034,000,000  +4,200,000,000 (+34.90%)  p.4 annual-report.pdf#page=4"
+      }
+    ]
+  },
+  "quickstart": {
+    "title": {
+      "zh": "用完整输入开始",
+      "en": "Start with complete inputs"
+    },
+    "body": {
+      "zh": "需要 Python 3.12 与 uv。仓库自带合成 fixture，第一次运行不需要自己的 PDF；安装与首次加载依赖可能需要联网。PyPI 包尚未发布，当前从仓库安装，发布后可用 uv tool install / uvx / pip。",
+      "en": "Requires Python 3.12 and uv. The repository ships synthetic fixtures, so the first run needs no PDF of your own; installation and first dependency fetch may need network access. The package is not on PyPI yet, so install from the repository; uv tool install / uvx / pip become available after publication."
+    },
+    "steps": [
+      {
+        "title": {
+          "zh": "从源码安装",
+          "en": "Install from source"
+        },
+        "code": "git clone https://github.com/SuperMarioYL/filingdiff.git\ncd filingdiff\nuv sync"
+      },
+      {
+        "title": {
+          "zh": "生成简报",
+          "en": "Generate the brief"
+        },
+        "code": "uv run filingdiff brief eval/fixtures/annual-report.pdf"
+      },
+      {
+        "title": {
+          "zh": "运行评测",
+          "en": "Run the evaluation"
+        },
+        "code": "uv run filingdiff eval"
+      },
+      {
+        "title": {
+          "zh": "发布后的 PyPI 安装",
+          "en": "PyPI install after release"
+        },
+        "code": "uv tool install filingdiff\nuvx filingdiff brief annual-report.pdf\npip install filingdiff"
+      }
+    ]
+  },
+  "limitations": [
+    {
+      "zh": "只做单份报告内的合并三表本期/上期列；不做年报 vs 季报或两个年度文件对比。",
+      "en": "One report only: the consolidated three statements with current/prior columns. No annual-vs-quarterly or two-file comparison."
+    },
+    {
+      "zh": "只覆盖通用工商企业三表；附注、明细表、分部报告与银行/保险/券商专用口径不在范围内。",
+      "en": "General-industry statements only; notes, schedules, segment reporting, and bank/insurance/broker formats are out of scope."
+    },
+    {
+      "zh": "扫描件与图片型 PDF 不做 OCR：没有文本层时整份标记 no_text_layer。",
+      "en": "Scanned or image-only PDFs are not OCRed: no text layer means the whole filing is marked no_text_layer."
+    },
+    {
+      "zh": "表头单位缺失、跨页断行、缺上期列或行名无法映射时显式标 unresolved，不猜。",
+      "en": "A missing unit header, a cross-page break, a missing prior column, or an unmapped label is reported as unresolved, not guessed."
+    },
+    {
+      "zh": "不提供评级、目标价、仓位或买卖建议；这是永久边界，不是待办。",
+      "en": "No ratings, target prices, position sizing, or buy/sell advice. This is a permanent boundary, not a backlog item."
+    },
+    {
+      "zh": "v0.1 不抓取巨潮/交易所、不批量下载，也没有 Web UI、账号或 hosted 服务。",
+      "en": "v0.1 does not crawl disclosure or exchange sites, does not batch-download, and has no web UI, accounts, or hosted service."
+    },
+    {
+      "zh": "评测仅覆盖四份合成 fixture；20 份真实公告门禁尚未跑完，真实 PDF 的行错误率尚未公开。",
+      "en": "Evaluation covers four synthetic fixtures only; the 20-filing real-world gate has not been run, and real-PDF row error rates are not yet published."
+    },
+    {
+      "zh": "耗时是单机实测墙钟时间，会随机器变化。",
+      "en": "Timings are wall-clock measurements on one machine and will vary."
+    }
+  ],
+  "footer": {
+    "tag": {
+      "zh": "Python 3.12+ · MIT · 零模型调用",
+      "en": "Python 3.12+ · MIT · zero model calls"
+    }
+  },
+  "content_version": "0.1.0"
+}

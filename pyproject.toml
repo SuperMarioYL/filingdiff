@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "filingdiff"
+version = "0.1.0"
+description = "Fact-only cross-period diff of the three financial statements in A-share annual report PDFs, with page citations."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "SuperMarioYL" }]
+keywords = ["a-share", "financial-statements", "pdf-table-extraction", "fact-only", "cli"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+]
+dependencies = [
+  "pdfplumber>=0.11,<0.12",
+  "typer>=0.15,<0.16",
+]
+
+# Fixture PDFs are generated at test time; reportlab is only needed to build them.
+[dependency-groups]
+dev = [
+  "pytest>=8.3,<9",
+  "reportlab>=4.2",
+]
+
+[project.scripts]
+filingdiff = "filingdiff.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/filingdiff"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,13 @@
+# Evaluation filings for the m3 accuracy gate.
+#
+# Only metadata is committed. Download each filing by hand, put the PDF in
+# --pdf-dir, then record: ticker, report_period (YYYY-12-31 style), the PDF
+# sha256, and the path to a hand-checked gold JSON file.
+version: 1
+pdf_dir: eval/filings/pdf
+required_fields:
+  - ticker
+  - report_period
+  - pdf_sha256
+  - gold
+filings: []

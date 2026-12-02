@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+dist/
+build/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Local evaluation PDFs (metadata only is committed)
+eval/filings/pdf/
+
+# Build scratch
+PUBLISH_BLOCKED.md
+BUILD_SETUP_NEXT_STEPS.md
+.spawn.*
+.builder_*
+.build_metadata*
+.stage_*
+
+# Local tooling files
+.claude/
+CLAUDE.md

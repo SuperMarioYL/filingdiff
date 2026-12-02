@@ -1,0 +1,38 @@
+{
+  "version": "0.1.0",
+  "milestone": "m1_locate_extract",
+  "generated_at": "2026-12-03",
+  "command": "uv run filingdiff extract eval/fixtures/annual-report.pdf",
+  "fixture": "eval/fixtures/annual-report.pdf",
+  "statements": [
+    {
+      "statement": "balance_sheet",
+      "title": "合并资产负债表",
+      "pages": [1],
+      "row_count": 24
+    },
+    {
+      "statement": "income",
+      "title": "合并利润表",
+      "pages": [3],
+      "row_count": 20
+    },
+    {
+      "statement": "cash_flow",
+      "title": "合并现金流量表",
+      "pages": [4],
+      "row_count": 24
+    }
+  ],
+  "row_count": 68,
+  "unresolved_by_reason": {
+    "unknown_line_key": 2
+  },
+  "issues": [],
+  "limitations": [
+    "diff, brief and eval are stubs for m2/m3",
+    "only the consolidated general-industry three statements are in scope",
+    "scanned PDFs are reported as no_text_layer and are not OCRed",
+    "fixture PDFs are synthetic, not real filings"
+  ]
+}

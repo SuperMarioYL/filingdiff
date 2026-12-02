@@ -1,7 +1,8 @@
 """Command line interface.
 
-m1 implements ``extract``. ``diff``, ``brief``, and ``eval`` are declared so the
-CLI surface matches the plan, but they fail loudly until their milestones land.
+m2 implements ``extract`` and ``diff``. ``brief`` and ``eval`` are declared so
+the CLI surface matches the plan, but they fail loudly until their milestones
+land.
 """
 
 from __future__ import annotations
@@ -13,7 +14,9 @@ from typing import Annotated
 import typer
 
 from . import __version__
+from .diff import build_deltas
 from .locate import Extraction, extract_document
+from .render import render_delta_report
 
 app = typer.Typer(
     add_completion=False,
@@ -142,10 +145,41 @@ def _not_implemented(command: str, milestone: str) -> None:
 
 @app.command()
 def diff(
-    path: Annotated[Path | None, typer.Argument(help="Annual report PDF.")] = None,
+    path: Annotated[
+        Path,
+        typer.Argument(
+            exists=True,
+            dir_okay=False,
+            readable=True,
+            help="Annual report PDF with a text layer.",
+        ),
+    ],
+    json_output: Annotated[
+        bool,
+        typer.Option("--json", help="Print the LineDelta array as JSON."),
+    ] = False,
+    output: Annotated[
+        Path | None,
+        typer.Option("-o", "--output", help="Write the LineDelta array as JSON."),
+    ] = None,
 ) -> None:
-    """Align current and prior periods into LineDelta records (m2)."""
-    _not_implemented("diff", "m2_align_diff")
+    """Align current and prior periods and print LineDelta records."""
+    extraction = extract_document(path)
+    deltas = build_deltas(extraction.rows, extraction.issues)
+
+    if json_output or output is not None:
+        payload = json.dumps(
+            [delta.to_dict() for delta in deltas],
+            ensure_ascii=False,
+            indent=2,
+        )
+        if output is not None:
+            output.write_text(payload + "\n", encoding="utf-8")
+        else:
+            typer.echo(payload)
+        return
+
+    typer.echo(render_delta_report(deltas))
 
 
 @app.command()

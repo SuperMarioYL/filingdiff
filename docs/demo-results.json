@@ -1,8 +1,11 @@
 {
   "version": "0.1.0",
-  "milestone": "m1_locate_extract",
+  "milestone": "m2_align_diff",
   "generated_at": "2026-12-03",
-  "command": "uv run filingdiff extract eval/fixtures/annual-report.pdf",
+  "commands": [
+    "uv run filingdiff extract eval/fixtures/annual-report.pdf",
+    "uv run filingdiff diff eval/fixtures/annual-report.pdf"
+  ],
   "fixture": "eval/fixtures/annual-report.pdf",
   "statements": [
     {
@@ -29,10 +32,28 @@
     "unknown_line_key": 2
   },
   "issues": [],
+  "diff": {
+    "line_count": 34,
+    "changed": 32,
+    "unchanged": 1,
+    "unresolved": 1,
+    "unresolved_by_reason": {
+      "unknown_line_key": 1
+    },
+    "example_changed": {
+      "label": "货币资金",
+      "current": 10512000000,
+      "prior": 12034000000,
+      "delta": -1522000000,
+      "delta_pct": -12.65,
+      "cite": {"statement": "balance_sheet", "page": 1, "table_ordinal": 1}
+    }
+  },
   "limitations": [
-    "diff, brief and eval are stubs for m2/m3",
+    "brief and eval are stubs for m3",
     "only the consolidated general-industry three statements are in scope",
     "scanned PDFs are reported as no_text_layer and are not OCRed",
+    "split or unmatched rows are reported as unresolved instead of being guessed",
     "fixture PDFs are synthetic, not real filings"
   ]
 }

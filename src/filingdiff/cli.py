@@ -1,8 +1,8 @@
 """Command line interface.
 
-m2 implements ``extract`` and ``diff``. ``brief`` and ``eval`` are declared so
-the CLI surface matches the plan, but they fail loudly until their milestones
-land.
+``extract`` and ``diff`` expose the m1/m2 pipeline; ``brief`` renders the
+page-cited markdown/terminal brief and ``eval`` reports the fixture and
+manifest accuracy metrics (m3).
 """
 
 from __future__ import annotations
@@ -15,8 +15,20 @@ import typer
 
 from . import __version__
 from .diff import build_deltas
+from .evaluate import (
+    FilingReport,
+    build_eval_payload,
+    evaluate_fixtures,
+    evaluate_manifest,
+    load_manifest,
+    render_eval_report,
+)
 from .locate import Extraction, extract_document
-from .render import render_delta_report
+from .render import (
+    render_brief_markdown,
+    render_brief_terminal,
+    render_delta_report,
+)
 
 app = typer.Typer(
     add_completion=False,
@@ -46,7 +58,7 @@ def main(
         ),
     ] = False,
 ) -> None:
-    """Locate, extract, and (in later milestones) diff the three statements."""
+    """Locate, extract, and diff the three statements, then write a cited brief."""
 
 
 def _page_range(pages: tuple[int, ...]) -> str:
@@ -135,14 +147,6 @@ def extract(
     _print_report(extraction)
 
 
-def _not_implemented(command: str, milestone: str) -> None:
-    typer.echo(
-        f"{command}: not implemented in this build ({milestone} is a later milestone).",
-        err=True,
-    )
-    raise typer.Exit(code=2)
-
-
 @app.command()
 def diff(
     path: Annotated[
@@ -184,18 +188,111 @@ def diff(
 
 @app.command()
 def brief(
-    path: Annotated[Path | None, typer.Argument(help="Annual report PDF.")] = None,
+    path: Annotated[
+        Path,
+        typer.Argument(
+            exists=True,
+            dir_okay=False,
+            readable=True,
+            help="Annual report PDF with a text layer.",
+        ),
+    ],
+    markdown: Annotated[
+        Path,
+        typer.Option(
+            "--md",
+            help="Where to write the markdown brief (default: ./brief.md).",
+        ),
+    ] = Path("brief.md"),
+    no_markdown: Annotated[
+        bool,
+        typer.Option("--no-md", help="Print the terminal brief only."),
+    ] = False,
 ) -> None:
-    """Render a terminal or markdown brief with page citations (m3)."""
-    _not_implemented("brief", "m3_render_eval")
+    """Render the terminal and markdown brief with pdf#page citations."""
+    extraction = extract_document(path)
+    deltas = build_deltas(extraction.rows, extraction.issues)
+
+    typer.echo(render_brief_terminal(deltas, path))
+
+    if no_markdown:
+        return
+
+    if markdown.parent != Path("."):
+        markdown.parent.mkdir(parents=True, exist_ok=True)
+    markdown.write_text(
+        render_brief_markdown(deltas, path, link_base=markdown.parent),
+        encoding="utf-8",
+    )
+    typer.echo("")
+    typer.echo(f"markdown 简报已写入 {markdown}")
 
 
 @app.command("eval")
 def eval_command(
-    pdf_dir: Annotated[Path | None, typer.Option("--pdf-dir", help="Directory of filings.")] = None,
+    manifest: Annotated[
+        Path,
+        typer.Option("--manifest", help="Filing manifest path."),
+    ] = Path("eval/filings/manifest.yaml"),
+    pdf_dir: Annotated[
+        Path | None,
+        typer.Option("--pdf-dir", help="Directory holding the real filing PDFs."),
+    ] = None,
+    fixtures_dir: Annotated[
+        Path,
+        typer.Option("--fixtures-dir", help="Directory holding the synthetic fixtures."),
+    ] = Path("eval/fixtures"),
+    json_output: Annotated[
+        bool,
+        typer.Option("--json", help="Print the raw evaluation payload as JSON."),
+    ] = False,
+    output: Annotated[
+        Path | None,
+        typer.Option("-o", "--output", help="Write the raw evaluation payload as JSON."),
+    ] = None,
 ) -> None:
-    """Report row error rate and timing against the manifest (m3)."""
-    _not_implemented("eval", "m3_render_eval")
+    """Report row error rate, unresolved ratio, and per-filing timing."""
+    fixture_reports = evaluate_fixtures(fixtures_dir)
+
+    manifest_reports: list[FilingReport] = []
+    missing: list[str] = []
+    manifest_count = 0
+    if manifest.is_file():
+        entries, _ = load_manifest(manifest)
+        manifest_count = len(entries)
+        manifest_reports, missing = evaluate_manifest(manifest, pdf_dir)
+    else:
+        missing = [f"manifest not found: {manifest}"]
+
+    if json_output or output is not None:
+        payload = json.dumps(
+            build_eval_payload(
+                fixture_reports,
+                manifest_reports,
+                missing,
+                manifest,
+                fixtures_dir,
+                manifest_count,
+            ),
+            ensure_ascii=False,
+            indent=2,
+        )
+        if output is not None:
+            output.write_text(payload + "\n", encoding="utf-8")
+        else:
+            typer.echo(payload)
+        return
+
+    typer.echo(
+        render_eval_report(
+            fixture_reports,
+            manifest_reports,
+            missing,
+            manifest,
+            manifest_count,
+            fixtures_dir,
+        )
+    )
 
 
 if __name__ == "__main__":

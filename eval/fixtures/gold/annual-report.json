@@ -1,0 +1,243 @@
+{
+  "fixture": "annual-report.pdf",
+  "rows": [
+    {
+      "statement": "balance_sheet",
+      "label": "货币资金",
+      "current": 10512000000,
+      "prior": 12034000000,
+      "state": "changed"
+    },
+    {
+      "statement": "balance_sheet",
+      "label": "应收账款",
+      "current": 2031000000,
+      "prior": 1887000000,
+      "state": "changed"
+    },
+    {
+      "statement": "balance_sheet",
+      "label": "存货",
+      "current": 880000000,
+      "prior": 815000000,
+      "state": "changed"
+    },
+    {
+      "statement": "balance_sheet",
+      "label": "流动资产合计",
+      "current": 13423000000,
+      "prior": 14736000000,
+      "state": "changed"
+    },
+    {
+      "statement": "balance_sheet",
+      "label": "固定资产",
+      "current": 6200000000,
+      "prior": 6400000000,
+      "state": "changed"
+    },
+    {
+      "statement": "balance_sheet",
+      "label": "其他权益工具投资",
+      "current": 600000000,
+      "prior": 550000000,
+      "state": "unresolved"
+    },
+    {
+      "statement": "balance_sheet",
+      "label": "资产总计",
+      "current": 19623000000,
+      "prior": 21136000000,
+      "state": "changed"
+    },
+    {
+      "statement": "balance_sheet",
+      "label": "应付账款",
+      "current": 1500000000,
+      "prior": 1420000000,
+      "state": "changed"
+    },
+    {
+      "statement": "balance_sheet",
+      "label": "流动负债合计",
+      "current": 5000000000,
+      "prior": 5200000000,
+      "state": "changed"
+    },
+    {
+      "statement": "balance_sheet",
+      "label": "实收资本",
+      "current": 10000000000,
+      "prior": 10000000000,
+      "state": "unchanged"
+    },
+    {
+      "statement": "balance_sheet",
+      "label": "所有者权益合计",
+      "current": 14623000000,
+      "prior": 15936000000,
+      "state": "changed"
+    },
+    {
+      "statement": "balance_sheet",
+      "label": "负债和所有者权益总计",
+      "current": 19623000000,
+      "prior": 21136000000,
+      "state": "changed"
+    },
+    {
+      "statement": "income",
+      "label": "营业收入",
+      "current": 25000000000,
+      "prior": 23000000000,
+      "state": "changed"
+    },
+    {
+      "statement": "income",
+      "label": "营业成本",
+      "current": 15000000000,
+      "prior": 13800000000,
+      "state": "changed"
+    },
+    {
+      "statement": "income",
+      "label": "税金及附加",
+      "current": 200000000,
+      "prior": 180000000,
+      "state": "changed"
+    },
+    {
+      "statement": "income",
+      "label": "销售费用",
+      "current": 1200000000,
+      "prior": 1100000000,
+      "state": "changed"
+    },
+    {
+      "statement": "income",
+      "label": "管理费用",
+      "current": 1800000000,
+      "prior": 1700000000,
+      "state": "changed"
+    },
+    {
+      "statement": "income",
+      "label": "营业利润",
+      "current": 7000000000,
+      "prior": 6400000000,
+      "state": "changed"
+    },
+    {
+      "statement": "income",
+      "label": "利润总额",
+      "current": 6900000000,
+      "prior": 6300000000,
+      "state": "changed"
+    },
+    {
+      "statement": "income",
+      "label": "所得税费用",
+      "current": 1380000000,
+      "prior": 1260000000,
+      "state": "changed"
+    },
+    {
+      "statement": "income",
+      "label": "净利润",
+      "current": 5520000000,
+      "prior": 5040000000,
+      "state": "changed"
+    },
+    {
+      "statement": "income",
+      "label": "归属于母公司股东的净利润",
+      "current": 5400000000,
+      "prior": 4950000000,
+      "state": "changed"
+    },
+    {
+      "statement": "cash_flow",
+      "label": "销售商品、提供劳务收到的现金",
+      "current": 26000000000,
+      "prior": 24100000000,
+      "state": "changed"
+    },
+    {
+      "statement": "cash_flow",
+      "label": "经营活动现金流入小计",
+      "current": 26500000000,
+      "prior": 24500000000,
+      "state": "changed"
+    },
+    {
+      "statement": "cash_flow",
+      "label": "经营活动现金流出小计",
+      "current": 21000000000,
+      "prior": 19800000000,
+      "state": "changed"
+    },
+    {
+      "statement": "cash_flow",
+      "label": "经营活动产生的现金流量净额",
+      "current": 5500000000,
+      "prior": 4700000000,
+      "state": "changed"
+    },
+    {
+      "statement": "cash_flow",
+      "label": "购建固定资产、无形资产和其他长期资产支付的现金",
+      "current": 1800000000,
+      "prior": 2000000000,
+      "state": "changed"
+    },
+    {
+      "statement": "cash_flow",
+      "label": "投资活动现金流出小计",
+      "current": 1800000000,
+      "prior": 2000000000,
+      "state": "changed"
+    },
+    {
+      "statement": "cash_flow",
+      "label": "投资活动产生的现金流量净额",
+      "current": -1800000000,
+      "prior": -2000000000,
+      "state": "changed"
+    },
+    {
+      "statement": "cash_flow",
+      "label": "取得借款收到的现金",
+      "current": 1000000000,
+      "prior": 1200000000,
+      "state": "changed"
+    },
+    {
+      "statement": "cash_flow",
+      "label": "筹资活动产生的现金流量净额",
+      "current": 500000000,
+      "prior": 600000000,
+      "state": "changed"
+    },
+    {
+      "statement": "cash_flow",
+      "label": "现金及现金等价物净增加额",
+      "current": 4200000000,
+      "prior": 3300000000,
+      "state": "changed"
+    },
+    {
+      "statement": "cash_flow",
+      "label": "期初现金及现金等价物余额",
+      "current": 12034000000,
+      "prior": 8734000000,
+      "state": "changed"
+    },
+    {
+      "statement": "cash_flow",
+      "label": "期末现金及现金等价物余额",
+      "current": 16234000000,
+      "prior": 12034000000,
+      "state": "changed"
+    }
+  ]
+}
